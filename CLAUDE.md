@@ -26,7 +26,7 @@ A vacation day planner. People enter how many days they get and the dates they n
 - `S.sh` is the hours in a shift. `S.alt` is true when the schedule repeats every two weeks, and then `S.rot` lists the days worked in a 14-day cycle that starts on a Monday. Otherwise `S.wd` lists the weekdays worked. `works()` decides if a date is a work day. Entering 12 hours or more turns `S.alt` on.
 - When a shift is over 8 hours, `S.days` and `S.keep` are 8-hour days and `cap()` turns them into shifts, so a 12-hour shift uses 1.5. At 8 hours or less, one day is one shift.
 - Short shifts: `S.sr` holds hours by day of the 14-day cycle and `S.sw` by weekday. When there are any, `solve()` budgets in hours instead of shifts, and the counter shows hours.
-- The big total counts vacation days plus holidays that land on work days. Regular days off, including weekends, are left out because not everyone gets weekends off. Break lengths do count them, since they are days in a row away from work.
+- The gold box counts only holidays that land on work days. The headline shows vacation and holidays separately, and the line under it adds them up. Regular days off, including weekends, are left out because not everyone gets weekends off. Break lengths do count them, since they are days in a row away from work.
 
 ## Writing style
 
