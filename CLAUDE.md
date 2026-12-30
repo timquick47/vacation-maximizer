@@ -1,0 +1,34 @@
+# Vacation maximizer
+
+A vacation day planner. People enter how many days they get and the dates they need, then one button books the rest around weekends and holidays.
+
+- Live app: https://timquick47.github.io/vacation-maximizer/
+- Hosted by GitHub Pages from `main`, folder `/`. Pushing to `main` updates the live app in a few minutes.
+
+## Rules that must not change
+
+- All data stays on the device (`localStorage`). No accounts, tracking, analytics or outside requests. The Content-Security-Policy in `index.html` enforces this.
+- This repo is public. Never put anyone's name, dates, workplace or plan in it.
+- People already have saved plans. Keep the storage key `vacation-maximizer-v1` and make sure old plans and backups still load.
+
+## Files
+
+- `index.html`: the whole app (HTML, CSS and script, no build step)
+- `sw.js`: lets it open offline
+- `update-cache.py`: run `python3 update-cache.py` after every change, before committing, or phones keep the old version
+- `manifest.webmanifest`, icons and `rubik-*.woff2`: home screen install and font
+
+## How the plan works
+
+- `solve()` picks the breaks. `ontario()` makes the starting holiday list, which people can edit.
+- Each date in `S.locks` is `1` (must have off), `-1` (can't get) or `2` (unbooked by tapping, so don't fill it in again).
+- `S.auto` is true after "Get me the most days off" is tapped. Adding or removing a must-have date turns it off.
+- Total days off counts every weekend and holiday in the year, plus vacation days. The line under the counter counts only days inside breaks.
+
+## Writing style
+
+Plain words, short sentences, Canadian spelling, no em dashes. It has to work well on an iPhone at 360px wide.
+
+## Before pushing
+
+Open it in a phone-sized browser and check: starting a new plan, the main button, tapping a day on and off, saving and loading a backup, and reloading with no internet.
