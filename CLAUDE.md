@@ -1,6 +1,6 @@
 # Vacation maximizer
 
-A vacation day planner. People enter how many days they get and the dates they need, then one button books the rest around weekends and holidays.
+A vacation day planner. People enter how many days they get and the dates they need, then one button books the rest around regular days off and holidays.
 
 - Live app: https://timquick47.github.io/vacation-maximizer/
 - Hosted by GitHub Pages from `main`, folder `/`. Pushing to `main` updates the live app in a few minutes.
@@ -25,7 +25,7 @@ A vacation day planner. People enter how many days they get and the dates they n
 - `S.auto` is true after "Get me the most days off" is tapped. Adding or removing a must-have date turns it off.
 - `S.sh` is the hours in a shift. `S.alt` is true when the schedule repeats every two weeks, and then `S.rot` lists the days worked in a 14-day cycle that starts on a Monday. Otherwise `S.wd` lists the weekdays worked. `works()` decides if a date is a work day. Entering 12 hours or more turns `S.alt` on.
 - When a shift is over 8 hours, `S.days` and `S.keep` are 8-hour days and `cap()` turns them into shifts, so a 12-hour shift uses 1.5. At 8 hours or less, one day is one shift.
-- Total days off counts every weekend and holiday in the year, plus vacation days. The line under the counter counts only days inside breaks.
+- The big total counts vacation days plus holidays that land on work days. Regular days off, including weekends, are left out because not everyone gets weekends off. Break lengths do count them, since they are days in a row away from work.
 
 ## Writing style
 

@@ -45,7 +45,7 @@ label{font-weight:500}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:cent
 #cnt.over #cr{background:var(--pto);color:var(--onpto);border-radius:8px}#cnt.over #bar i{background:var(--pto)}
 #res,details{scroll-margin-top:122px}
 </style>
-<div id="cnt" role="status"><div class="in"><div class="nums"><div><strong id="c0"></strong><span id="c0l">to use</span></div><div><strong id="c1"></strong>booked</div><div id="cr"><strong id="c2"></strong><span id="c2l"></span></div><div id="ct"><strong id="c3"></strong>total days off</div></div><div id="bar"><i></i></div><p id="cb" style="font-size:14px;text-align:center;margin-top:6px"></p></div></div>
+<div id="cnt" role="status"><div class="in"><div class="nums"><div><strong id="c0"></strong><span id="c0l">to use</span></div><div><strong id="c1"></strong>booked</div><div id="cr"><strong id="c2"></strong><span id="c2l"></span></div><div id="ct"><strong id="c3"></strong>vacation + holidays</div></div><div id="bar"><i></i></div><p id="cb" style="font-size:14px;text-align:center;margin-top:6px"></p></div></div>
 <style>
 .hd{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline}#status{font-size:14px}
 #hello{display:none;gap:14px;max-width:620px}#hello button{justify-self:start}#go label{display:grid;gap:4px;flex:1 1 200px}#go button{align-self:end;background:var(--pto);color:var(--onpto);border-color:var(--pto);min-height:52px;font-weight:700}#go input,#go select{min-height:52px;font-size:20px}
@@ -57,7 +57,7 @@ textarea{font:inherit;color:inherit;background:var(--bg);width:100%;border:1.5px
 <header class="top band"><div class="in">
 <div class="hd"><h1>Vacation maximizer</h1><p id="status" role="status"></p></div>
 <div id="inst" class="box" hidden><strong id="inst-h"></strong><ol id="inst-l"><li>Tap the Share button in Safari. It's a square with an arrow pointing up.</li><li>Tap Add to Home Screen, then Add.</li><li>Close Safari and open Vacation from your home screen.</li></ol></div>
-<div id="hello"><h2>Get the most time off from your vacation days</h2><p>Tell it how many days you get and which dates you need. It books the rest around weekends and holidays.</p>
+<div id="hello"><h2>Get the most time off from your vacation days</h2><p>Tell it how many days you get and which dates you need. It books the rest around your regular days off and holidays.</p>
 <form id="go" class="row"><label for="gd">How many vacation days do you get?<input id="gd" type="number" inputmode="numeric" min="1" max="80" required placeholder="15"></label><label for="gy">Which year?<select id="gy"></select></label><label for="gs">How many hours is your shift?<input id="gs" type="number" inputmode="decimal" min="1" max="24" step="0.25" value="8" required></label><p id="gn" style="flex:1 1 100%;font-size:15px" hidden>Enter your vacation as 8-hour days. If yours is in hours, divide by 8. The app works out how many of your shifts that covers.</p><button>Start my plan</button></form>
 <button id="exon">Show me an example</button><details><summary style="font-size:17px">I already have a backup</summary><label for="bk2">Paste your backup text</label><textarea id="bk2" rows="3" spellcheck="false"></textarea><div class="row" style="margin:8px 0"><button id="bkl2" type="button">Load it</button></div><label for="bki2">Or pick your backup file</label><input id="bki2" type="file" accept=".txt,.json,text/plain,application/json" style="max-width:100%;margin-top:4px"><p id="bkm2" role="status" style="margin-top:8px"></p></details><p style="font-size:15px">Everything you enter stays on this device. There are no accounts, and nothing is sent anywhere.</p></div>
 <div id="exbar" hidden><p><strong>This is an example.</strong> Nothing you change here is saved.</p><button id="exoff">Use my own numbers</button></div>
@@ -86,7 +86,7 @@ summary{cursor:pointer;font-size:20px;font-weight:700;min-height:44px;padding:8p
 <p id="cmsg" role="status" style="margin-top:8px"></p><ul id="need" class="ls"></ul>
 <p id="left" style="margin-top:10px;font-weight:700;font-size:18px"></p></div>
 <div><h2>2. Max out the rest</h2>
-<div class="seg" id="style" role="group" aria-label="Kind of time off"><button data-s="week">Week-long breaks</button><button data-s="big">One big trip</button><button data-s="long">Long weekends</button></div>
+<div class="seg" id="style" role="group" aria-label="Kind of time off"><button data-s="week">Week-long breaks</button><button data-s="big">One big trip</button><button data-s="long">Short breaks</button></div>
 <div id="bigrow" class="row" style="margin-top:10px"><label for="bigm">Big trip in</label><select id="bigm"></select></div>
 <button id="max">Get me the most days off</button></div></div>
 </div></header>
@@ -98,7 +98,7 @@ summary{cursor:pointer;font-size:20px;font-weight:700;min-height:44px;padding:8p
 #list .row{margin-top:8px;gap:8px}
 </style>
 <main><section class="band" id="res"><div class="in"><div class="two"><div aria-live="polite"><p class="big" id="sum"></p><p id="sub" style="margin-top:8px"></p><p id="warn" style="font-weight:500"></p></div>
-<div><div id="year"></div><div class="key"><span><b style="background:var(--pto)"></b>Book it</span><span><b style="background:var(--hol)"></b>Holiday</span><span><b style="background:var(--wk)"></b><span id="wkl">Weekend in a break</span></span></div></div></div>
+<div><div id="year"></div><div class="key"><span><b style="background:var(--pto)"></b>Book it</span><span><b style="background:var(--hol)"></b>Holiday</span><span><b style="background:var(--wk)"></b>Regular day off in a break</span></div></div></div>
 <div id="noacc" hidden style="margin-top:22px"><p id="bkn"></p><button id="nab">Save a backup file</button></div>
 <h2 style="margin-top:28px">Your breaks</h2><ul id="list"></ul>
 <div class="row"><button id="copy">Copy the dates</button><button id="ics" hidden>Save calendar file</button><button id="undo">Undo last</button><button id="clear">Start over</button></div><p id="msg" role="status" style="margin-top:8px;min-height:24px"></p></div></section>
@@ -220,7 +220,7 @@ function draw(){
   P.out.forEach(b=>{for(let d=b.s;d<=b.e;d++)mark[d]='w'+' b'+(d===b.s?' a':'')+(d===b.e?' z':'');b.p.forEach(d=>mark[d]=mark[d].replace('w','p'))});
   const hn={};H.forEach(h=>{const d=parse(h.d);hn[d]=h.n;mark[d]=(mark[d]||'').replace(/^[wp]/,'')+' h'});
   const act=document.activeElement,T=long(S),R=S.alt,U=T?'shift':'day',un=n=>n===1?U:U+'s',cp=cap(S);
-  if(act!==$('shs'))$('shs').value=S.sh;$('alt').value=+R;$('conv').hidden=!T;$('rotb').hidden=!R;$('wdb').hidden=R;$('daysl').textContent=T?'Vacation days (8 hours each)':'Vacation days';$('keepl').textContent=T?'8-hour days to hold back or carry over':'Days to hold back or carry over';$('wkl').textContent=R?'Regular day off in a break':'Weekend in a break';
+  if(act!==$('shs'))$('shs').value=S.sh;$('alt').value=+R;$('conv').hidden=!T;$('rotb').hidden=!R;$('wdb').hidden=R;$('daysl').textContent=T?'Vacation days (8 hours each)':'Vacation days';$('keepl').textContent=T?'8-hour days to hold back or carry over':'Days to hold back or carry over';
   $('conv').textContent=`${cp.h} hours covers ${cp.n} ${un(cp.n)} of ${S.sh} hours${cp.left?`, with ${cp.left} hours left over`:''}.`;
   const c0=today-cyc(today);$('rot').innerHTML=Array.from({length:14},(_,i)=>`<button data-i="${i}" aria-pressed="${S.rot.includes(i)}" aria-label="${WD[dow(c0+i)]} ${sh(c0+i)}">${WD[dow(c0+i)]}<br>${sh(c0+i)}</button>`).join('');
   if(act!==$('days'))$('days').value=S.days;if(act!==$('keep'))$('keep').value=S.keep;
@@ -228,13 +228,13 @@ function draw(){
   document.querySelectorAll('#style button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.style));
   document.querySelectorAll('#wd button').forEach(b=>b.setAttribute('aria-pressed',S.wd.includes(+b.dataset.i)));
   document.querySelectorAll('#fav button').forEach(b=>b.setAttribute('aria-pressed',S.fav.includes(+b.dataset.i)));
-  const tot=P.out.reduce((a,b)=>a+b.len,0),mx=Math.max(0,...P.out.map(b=>b.len));
-  let yr=0,wkd=0,hd=0;for(let d=Y;d<end;d++){if(!works(S,d)){yr++;wkd++}else if(d in hn){yr++;hd++}}
-  yr+=P.over?P.need:P.used;
-  $('sum').textContent=P.over?`${P.over} ${un(P.over)} too many`:S.auto?`${yr} days off this year`:P.need?'Just the days you need so far':'Nothing booked yet';
-  const bk=P.over?P.need:P.used,rem=P.B0-bk;$('c3').textContent=yr;$('cb').textContent=tot?`${tot} of them in ${P.out.length} ${P.out.length===1?'break':'breaks'}, longest ${mx} in a row`:R?'Regular days off and holidays, before you book anything':'Weekends and holidays, before you book anything';$('c0').textContent=P.B0;$('c0l').textContent=(T?'shifts ':'')+(S.keep?`to use, ${S.keep}${T?' days':''} held`:'to use');$('c1').textContent=bk;$('c2').textContent=Math.abs(rem);$('c2l').textContent=rem<0?'over':'remaining';$('cnt').className=rem<0?'over':'';$('bar').firstChild.style.width=(P.B0?Math.min(100,bk/P.B0*100):bk?100:0)+'%';
+  const mx=Math.max(0,...P.out.map(b=>b.len));
+  let hd=0;for(let d=Y;d<end;d++)if(works(S,d)&&d in hn)hd++;
+  const yr=hd+(P.over?P.need:P.used); // regular days off are left out, since not everyone gets weekends
+  $('sum').textContent=P.over?`${P.over} ${un(P.over)} too many`:S.auto?`${yr} vacation days and holidays`:P.need?'Just the days you need so far':'Nothing booked yet';
+  const bk=P.over?P.need:P.used,rem=P.B0-bk;$('c3').textContent=yr;$('cb').textContent=P.out.length?`${P.out.length} ${P.out.length===1?'break':'breaks'}, longest ${mx} days in a row`:'Just your holidays, before you book anything';$('c0').textContent=P.B0;$('c0l').textContent=(T?'shifts ':'')+(S.keep?`to use, ${S.keep}${T?' days':''} held`:'to use');$('c1').textContent=bk;$('c2').textContent=Math.abs(rem);$('c2l').textContent=rem<0?'over':'remaining';$('cnt').className=rem<0?'over':'';$('bar').firstChild.style.width=(P.B0?Math.min(100,bk/P.B0*100):bk?100:0)+'%';
   $('left').textContent=P.over?`You've picked ${P.need} ${un(P.need)} but have ${P.B0}. Remove ${P.over} to max out the rest.`:'';$('max').disabled=!!P.over||!!P.fail||!P.B0;$('max').textContent=S.auto?'See my days off':'Get me the most days off';
-  $('sub').textContent=P.out.length?`${wkd} ${R?'regular days off':'weekend days'} + ${hd} ${R?'holidays on your work days':'weekday holidays'} + ${P.over?P.need:P.used} vacation ${T?'shifts':'days'}. ${tot} of those days fall in your ${P.out.length===1?'break':'breaks'}.`:'Add any days you need, then tap the button to fill in the rest.';
+  $('sub').textContent=P.out.length?`${P.over?P.need:P.used} vacation ${un(P.over?P.need:P.used)} + ${hd} ${hd===1?'holiday':'holidays'} on days you normally work. Your regular days off aren't in this total.`:'Add any days you need, then tap the button to fill in the rest.';
   $('warn').textContent=P.over?`You've picked ${P.need} ${un(P.need)} but have ${P.B0}. They're all shown below so you can choose which to drop.`:P.fail?`Those days don't fit together. Try removing one.`:P.bigMissed?`No 16-day trip fits there with these days and rules. Try another month.`:P.used<P.B?`${P.B-P.used} ${un(P.B-P.used)} couldn't be placed under these rules.`:'';
   const lead=m=>dow(utc(S.year,m,1)),cnt=m=>utc(S.year,m+1,1)-utc(S.year,m,1);
   $('year').innerHTML=MN.map((M,m)=>`<button data-m="${m}" aria-label="Go to ${M}">${M.slice(0,3)}<div class="mini">${'<i class="x"></i>'.repeat(lead(m))}${Array.from({length:cnt(m)},(_,i)=>`<i class="${mark[utc(S.year,m,i+1)]||''}"></i>`).join('')}</div></button>`).join('');
@@ -244,7 +244,7 @@ function draw(){
   const one=b=>b.p.length===1&&S.locks[iso(b.p[0])]===1,gr={};P.out.forEach(b=>{if(one(b))(gr[dow(b.p[0])]??=[]).push(b)});
   const groups=Object.entries(gr).filter(([,a])=>a.length>2),inG=new Set(groups.flatMap(([,a])=>a));
   $('list').innerHTML=(groups.map(([w,a])=>`<li><div class="n">${a.length}<small>${WD[w]}s off</small></div><div><h3>${DN[w]}s off</h3><p>${sh(a[0].p[0])} to ${sh(a[a.length-1].p[0])}, on their own</p><p><strong>Book ${a.length}:</strong> ${a.map(b=>sh(b.p[0])).join(', ')}</p><div class="row"><button data-g="${w}">Remove these</button></div></div></li>`).join('')+P.out.map((b,i)=>{if(inG.has(b))return'';const r=[];b.p.forEach(d=>{const q=r[r.length-1];q&&q[1]===d-1?q[1]=d:r.push([d,d])});const kept=b.p.every(d=>S.locks[iso(d)]===1);
-    return`<li><div class="n">${b.len}<small>days off</small></div><div><h3>${esc(name(b,H))}</h3><p>${range(b.s,b.e)}</p><p>${b.p.length?`<strong>Book ${b.p.length}:</strong> ${r.map(q=>range(...q)).join(', ')}`:`Free. No vacation ${T?'shifts':'days'} needed.`}</p><div class="row"${b.p.length&&S.auto&&!P.over?'':' hidden'}><button data-k="${i}" aria-pressed="${kept}">${kept?'Kept':'Keep'}</button><button data-x="${i}">Swap it</button></div>${!b.p.length||S.auto&&!P.over?'':`<div class="row"><button data-r="${i}">Remove</button></div>`}</div></li>`}).join(''))||'<li style="display:block">Your breaks will show up here.</li>';
+    return`<li><div class="n">${b.len}<small>days in a row</small></div><div><h3>${esc(name(b,H))}</h3><p>${range(b.s,b.e)}</p><p>${b.p.length?`<strong>Book ${b.p.length}:</strong> ${r.map(q=>range(...q)).join(', ')}`:`Free. No vacation ${T?'shifts':'days'} needed.`}</p><div class="row"${b.p.length&&S.auto&&!P.over?'':' hidden'}><button data-k="${i}" aria-pressed="${kept}">${kept?'Kept':'Keep'}</button><button data-x="${i}">Swap it</button></div>${!b.p.length||S.auto&&!P.over?'':`<div class="row"><button data-r="${i}">Remove</button></div>`}</div></li>`}).join(''))||'<li style="display:block">Your breaks will show up here.</li>';
   $('hols').innerHTML=[...H].sort((a,b)=>a.d<b.d?-1:1).map(h=>{const d=parse(h.d);return`<li><span><strong>${WD[dow(d)]} ${sh(d)}</strong> ${esc(h.n)}</span><button data-h="${esc(h.d)}" aria-label="Remove ${esc(h.n)}">Remove</button></li>`}).join('');
   const cg=[],wk={};let q=null;for(let d=Y;d<end;d++){if(!works(S,d)||d in hn)continue;const v=S.locks[iso(d)];if(!v||v===2){q=null;continue}if(q&&q.v===v){q.b=d;q.l.push(d)}else cg.push(q={v,a:d,b:d,l:[d]})}
   cg.forEach(c=>{if(c.v===1&&c.l.length===1)(wk[dow(c.a)]??=[]).push(c)});
@@ -290,7 +290,7 @@ const dates=(x,y,m)=>{const a=$(x).value,b=$(y).value||a;if(!a)return;if(b<a){$(
   const H=new Set(hols().map(h=>h.d)),L=[];for(let d=parse(a);d<=parse(b);d++)if(works(S,d)&&!H.has(iso(d)))L.push(iso(d));
   if(!L.length)$(m).textContent='Those are already normal days off.';return L.length?L:null};
 $('block').onsubmit=e=>{e.preventDefault();const L=dates('ba','bb','cmsg');if(!L)return;edit(()=>{L.forEach(k=>S.locks[k]=1);S.auto=false});e.target.reset();tell(`Added. That uses ${L.length} ${long(S)?'shift':'vacation day'}${L.length===1?'':'s'}.`)};
-$('cant').onsubmit=e=>{e.preventDefault();const L=dates('ca','cb','nmsg');if(!L)return;edit(()=>L.forEach(k=>S.locks[k]=-1));e.target.reset();$('nmsg').textContent='Blocked.'+(S.auto?` Your breaks now cover ${plan.out.reduce((a,o)=>a+o.len,0)} days.`:'')};
+$('cant').onsubmit=e=>{e.preventDefault();const L=dates('ca','cb','nmsg');if(!L)return;edit(()=>L.forEach(k=>S.locks[k]=-1));e.target.reset();$('nmsg').textContent='Blocked.'+(S.auto?' Your plan moved to the next best days.':'')};
 $('need').onclick=e=>{const b=e.target.closest('button');if(b){edit(()=>{b.dataset.l.split(',').forEach(d=>delete S.locks[iso(+d)]);S.auto=false});tell('Removed.')}};
 $('blk').onclick=e=>{const b=e.target.closest('button');if(b){edit(()=>b.dataset.l.split(',').forEach(d=>delete S.locks[iso(+d)]));$('nmsg').textContent='Freed up.'}};
 $('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();draw();tell('');say('Undone.')};
@@ -303,7 +303,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());say(
 const ics=()=>{const z=n=>iso(n).replace(/-/g,''),t=new Date().toISOString().replace(/[-:]|\.\d+/g,''),q=s=>s.replace(/[\\,;]/g,c=>'\\'+c);return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vacation maximizer//EN',...plan.out.flatMap(b=>['BEGIN:VEVENT',`UID:pto-${z(b.s)}-${z(b.e)}@ptomaxer`,`DTSTAMP:${t}`,`DTSTART;VALUE=DATE:${z(b.s)}`,`DTEND;VALUE=DATE:${z(b.e+1)}`,`SUMMARY:${q('Vacation: '+name(b,hols()))}`,`DESCRIPTION:${b.p.length} ${long(S)?'shifts':'vacation days'}`,'TRANSP:TRANSPARENT','END:VEVENT']),'END:VCALENDAR',''].join('\r\n')};
 $('ics').hidden=false;$('ics').onclick=async()=>{if(await give(`vacation-${S.year}.ics`,ics(),'text/calendar'))say('Open the file to add the breaks to your calendar.')};
 const EX=()=>({...base(),days:15,locks:Object.fromEntries([12,13,14,15,16,17,18].map(n=>iso(utc(base().year,6,n))).map(k=>[k,1])),auto:true});
-$('go').onsubmit=e=>{e.preventDefault();const n=num($('gd').value);if(!n)return;S={...base(),days:n,year:+$('gy').value,sh:hrs($('gs').value),alt:hrs($('gs').value)>=12};hist=[];touched=true;save();draw();$('rotd').open=long(S);scrollTo(0,0)};
+$('go').onsubmit=e=>{e.preventDefault();const n=num($('gd').value);if(!n)return;S={...base(),days:n,year:+$('gy').value,sh:hrs($('gs').value),alt:hrs($('gs').value)>=12};hist=[];touched=true;save();draw();$('rotd').open=true;scrollTo(0,0)};
 $('exon').onclick=()=>{mine=S;S=EX();hist=[];stat('');draw();scrollTo(0,0)};
 $('exoff').onclick=()=>{S=mine||base();mine=null;hist=[];draw();stat(S.days==null?'':ok?'Saved':'');scrollTo(0,0)};
 const day0=()=>iso(today),getBK=()=>{try{return localStorage.getItem(BK)||''}catch{return''}},setBK=t=>{try{t?localStorage.setItem(BK,t):localStorage.removeItem(BK)}catch{}};
