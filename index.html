@@ -68,10 +68,12 @@ textarea{font:inherit;color:inherit;background:var(--bg);width:100%;border:1.5px
 <div><label for="shs">Hours in your shift</label><br><input id="shs" type="number" inputmode="decimal" min="1" max="24" step="0.25" style="width:90px"></div></div>
 <div><p id="conv" style="font-weight:700" hidden></p><details id="rotd"><summary>Days I work</summary><label for="alt">My schedule</label><br><select id="alt" style="max-width:100%;margin:6px 0 10px"><option value="0">Same days every week</option><option value="1">Repeats every two weeks</option></select>
 <div id="wdb"><p>Tap the days you work.</p><div class="chips" id="wd"></div></div>
-<div id="rotb" hidden><p style="max-width:60ch">Tap the days you work so these two weeks match your schedule. The pattern repeats all year. For night shifts, use the day the shift starts.</p><div id="rot" role="group" aria-label="Days you work"></div><button id="flip">Swap the two weeks</button></div><p style="max-width:60ch;margin-top:10px">Holidays count as days off. If you have to work them, remove them under Settings.</p></details></div>
+<div id="rotb" hidden><p style="max-width:60ch">Tap the days you work so these two weeks match your schedule. The pattern repeats all year. For night shifts, use the day the shift starts.</p><div id="rot" role="group" aria-label="Days you work"></div><button id="flip">Swap the two weeks</button></div><h3 style="margin-top:16px">Short shifts</h3><p style="max-width:60ch">If one of your shifts is shorter than the rest, add it here. Booking it only uses that many vacation hours.</p>
+<form id="shf" class="row dt"><label for="shd">Day<select id="shd"></select></label><label for="shh">Hours<input id="shh" type="number" inputmode="decimal" min="0.25" max="23.75" step="0.25" required></label><button>Add</button></form><p id="shm" role="status" style="margin-top:8px"></p><ul id="shl" class="ls"></ul>
+<p style="max-width:60ch;margin-top:10px">Holidays count as days off. If you have to work them, remove them under Settings.</p></details></div>
 </div>
 <style>
-#rot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px;margin:10px 0}#rot button{padding:4px 0;font-size:13px;line-height:1.25}
+#rot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px;margin:10px 0}#rot span{grid-column:1/-1;font-weight:700}#rot button{padding:4px 0;font-size:13px;line-height:1.25}
 .two>div+div{margin-top:26px}@media(min-width:820px){.two>div+div{margin-top:0}}
 form.dt{margin-top:12px}.dt label{display:grid;gap:4px;flex:1 1 130px;max-width:220px}.dt button{align-self:end;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .two .seg{margin-top:10px;max-width:520px}.two #mode{grid-template-columns:1fr 1fr}
@@ -154,15 +156,19 @@ const PIT=[0,1,4,5,6,9,10],cyc=n=>((n-4)%14+14)%14,works=(S,n)=>S.alt?S.rot.incl
 // When a shift is over 8 hours, S.days and S.keep are 8-hour days, so a 12-hour shift uses 1.5. Otherwise a day is one shift.
 const hrs=v=>Math.min(24,Math.max(1,Math.round(+v*4)/4||8)),long=S=>S.sh>8;
 const cap=S=>{const h=Math.max(0,S.days-S.keep)*Math.min(8,S.sh),n=S.sh;return{n:Math.floor(h/n),left:h%n,h}};
-const base=()=>({year:now.getMonth()>8?now.getFullYear()+1:now.getFullYear(),days:null,keep:0,style:'week',bigm:7,gap:14,wd:[1,2,3,4,5],fav:[11],hol:{},locks:{},auto:false,sh:8,alt:false,rot:[...PIT],v:2});
+// Short shifts: S.sr is hours by day of the 14-day cycle, S.sw is hours by weekday. hoursOn() gives a date's shift length.
+const slot=(S,n)=>S.alt?cyc(n):dow(n),shortOf=(S,k)=>{const h=(S.alt?S.sr:S.sw)[k];return h<S.sh?h:0},hoursOn=(S,n)=>shortOf(S,slot(S,n))||S.sh;
+const shortDays=S=>(S.alt?S.rot:S.wd).filter(k=>shortOf(S,k)),mixed=S=>shortDays(S).length>0,gcd=(a,b)=>b?gcd(b,a%b):a;
+const shorts=(o,n)=>{const r={};for(let k=0;k<n;k++){const h=Math.round(+o?.[k]*4)/4;if(h>0&&h<24)r[k]=h}return r};
+const base=()=>({year:now.getMonth()>8?now.getFullYear()+1:now.getFullYear(),days:null,keep:0,style:'week',bigm:7,gap:14,wd:[1,2,3,4,5],fav:[11],hol:{},locks:{},auto:false,sh:8,alt:false,rot:[...PIT],sr:{},sw:{},v:2});
 let S=base(),hist=[],plan=null,cal='',touched=false;
 const hols=()=>S.hol[S.year]||ontario(S.year);
 
 function solve(S,H0,today){
-  const Y=utc(S.year,0,1),n=utc(S.year+1,0,1)-Y,H=n+12,B0=cap(S).n,hs=new Set(H0.map(h=>parse(h.d)-Y));hs.add(n);
-  const off=[],can=[],lock=[],w=[];
-  for(let i=0;i<=H;i++){const k=iso(Y+i),l=S.locks[k];off[i]=!works(S,Y+i)||hs.has(i);lock[i]=l===1&&!off[i]&&i<n;can[i]=off[i]||(i<n&&l!==-1&&l!==2&&(Y+i>=today||lock[i]));w[i]=S.fav.includes(mon(Y+Math.min(i,n-1)))?(i<n?1.25:1.26):1}
-  const need=lock.filter(Boolean).length,au=S.auto&&need<=B0,B=au?B0:need,over=Math.max(0,need-B0);
+  const Y=utc(S.year,0,1),n=utc(S.year+1,0,1)-Y,H=n+12,M=mixed(S),q4=Math.round(cap(S).h*4),g=M?shortDays(S).reduce((a,k)=>gcd(a,shortOf(S,k)*4),gcd(S.sh*4,q4)):S.sh*4,B0=Math.floor(q4/g),cost=i=>hoursOn(S,Y+i)*4/g,mn=M?Math.min(...shortDays(S).map(k=>shortOf(S,k)*4/g)):1,hs=new Set(H0.map(h=>parse(h.d)-Y));hs.add(n);
+  const off=[],can=[],lock=[],w=[],co=[];
+  for(let i=0;i<=H;i++){const k=iso(Y+i),l=S.locks[k];off[i]=!works(S,Y+i)||hs.has(i);co[i]=off[i]?0:cost(i);lock[i]=l===1&&!off[i]&&i<n;can[i]=off[i]||(i<n&&l!==-1&&l!==2&&(Y+i>=today||lock[i]));w[i]=S.fav.includes(mon(Y+Math.min(i,n-1)))?(i<n?1.25:1.26):1}
+  const need=lock.reduce((a,x,i)=>a+(x?co[i]:0),0),nd=lock.filter(Boolean).length,ex={g,mn,nd},au=S.auto&&need<=B0,B=au?B0:need,over=Math.max(0,need-B0);
   const fr=[],free=[];for(let i=0;i<n;i++)if(off[i]&&(!i||!off[i-1])){let e=i,h=false;while(e<=H&&off[e]){if(hs.has(e)&&works(S,Y+e))h=true;e++}if(h&&e-i>=5){fr[i]=e-i;free.push({s:Y+i,e:Y+e-1,len:e-i,p:[]})}}
   const wrap=o=>({...o,out:[...o.out,...free.filter(q=>!o.out.some(b=>b.s<=q.s&&b.e>=q.e))].sort((a,b)=>a.s-b.s)});
   const run=(min,max,gap,big)=>{
@@ -173,7 +179,7 @@ function solve(S,H0,today){
       if(i&&off[i-1])continue;
       let c=0,v=0,has=false;
       for(let e=i;e<H&&e-i<60;e++){
-        if(!can[e])break;if(!off[e]&&++c>B)break;v+=w[e]-(fr[e]||0);has=has||lock[e];
+        if(!can[e])break;c+=co[e];if(c>B)break;v+=w[e]-(fr[e]||0);has=has||lock[e];
         if(off[e+1]||lock[e+1]||!c)continue;
         const len=e-i+1;if(!has&&(len<min||len>max))continue;
         let nx=Math.min(H,e+1+gap);for(let j=e+2;j<nx;j++)if(lock[j]){nx=e+2;break}
@@ -184,14 +190,14 @@ function solve(S,H0,today){
     const out=[];let i=0,b=B,g=big?1:0;const score=f[b*2+g];
     while(i<H){const e=ch[i*W+b*2+g];if(e<0){i++;continue}
       const p=[];for(let j=i;j<=e;j++)if(!off[j])p.push(Y+j);const len=e-i+1;out.push({s:Y+i,e:Y+e,len,p});
-      if(g&&len>=16&&(S.bigm<0||mon(Y+i+(len>>1))===S.bigm))g=0;b-=p.length;
+      if(g&&len>=16&&(S.bigm<0||mon(Y+i+(len>>1))===S.bigm))g=0;b-=p.reduce((a,d)=>a+co[d-Y],0);
       let nx=Math.min(H,e+1+gap);for(let j=e+2;j<nx;j++)if(lock[j]){nx=e+2;break}i=nx}
     return{out,used:B-b,score,bigMissed:!!g};
   };
   const T=S.style==='long'?[[3,5],[3,9],[3,60]]:S.style==='big'?[[9,23],[4,23],[2,60]]:S.alt?[[7,60],[4,60],[2,60]]:[[9,60],[4,60],[2,60]];
   let best=null;
-  for(const[a,z]of T)for(const gp of[...new Set([S.gap,1])]){const r=run(a,z,gp,au&&S.style==='big');if(r.score>-1e8&&(!best||r.used>best.used))best=r;if(best&&best.used===B)return wrap({...best,B,B0,need,over})}
-  return wrap(best?{...best,B,B0,need,over}:{out:[],used:0,B,B0,need,over,fail:true});
+  for(const[a,z]of T)for(const gp of[...new Set([S.gap,1])]){const r=run(a,z,gp,au&&S.style==='big');if(r.score>-1e8&&(!best||r.used>best.used))best=r;if(best&&best.used>B-mn)return wrap({...best,...ex,B,B0,need,over})}
+  return wrap(best?{...best,...ex,B,B0,need,over}:{out:[],used:0,...ex,B,B0,need,over,fail:true});
 }
 self.solve=solve;self.ontario=ontario;
 
@@ -205,7 +211,7 @@ function load(o){if(!good(o))return;const D8=/^\d{4}-\d\d-\d\d$/,b=base(),pick=(
   for(const y in o.hol||{})if(/^\d{4}$/.test(y)&&Array.isArray(o.hol[y]))hol[y]=o.hol[y].filter(h=>D8.test(h?.d)).slice(0,60).map(h=>({d:h.d,n:String(h.n||'Day off').slice(0,60)}));
   for(const k in o.locks||{})if(D8.test(k)&&[1,-1,2].includes(o.locks[k]))locks[k]=o.locks[k];
   const days7=a=>a.filter(x=>Number.isInteger(x)&&x>=0&&x<12);
-  S={year:Math.min(2100,Math.max(2000,o.year)),days:o.days==null||o.days===''?null:num(o.days),keep:num(o.keep),style:pick(o.style,['week','big','long'],'week'),bigm:Number.isInteger(o.bigm)&&o.bigm>=-1&&o.bigm<12?o.bigm:7,gap:pick(o.gap,[1,7,14,21,28],14),wd:days7(o.wd).filter(x=>x<7),fav:days7(o.fav),hol,locks,auto:!!o.auto,sh:hrs(o.sh),alt:!!o.alt,rot:Array.isArray(o.rot)?[...new Set(o.rot.filter(x=>Number.isInteger(x)&&x>=0&&x<14))]:[...PIT],v:2};
+  S={year:Math.min(2100,Math.max(2000,o.year)),days:o.days==null||o.days===''?null:num(o.days),keep:num(o.keep),style:pick(o.style,['week','big','long'],'week'),bigm:Number.isInteger(o.bigm)&&o.bigm>=-1&&o.bigm<12?o.bigm:7,gap:pick(o.gap,[1,7,14,21,28],14),wd:days7(o.wd).filter(x=>x<7),fav:days7(o.fav),hol,locks,auto:!!o.auto,sh:hrs(o.sh),alt:!!o.alt,sr:shorts(o.sr,14),sw:shorts(o.sw,7),rot:Array.isArray(o.rot)?[...new Set(o.rot.filter(x=>Number.isInteger(x)&&x>=0&&x<14))]:[...PIT],v:2};
   // before v2, a tap to unbook was stored as a blocked day (-1); 2 means simply unbooked
   if(!o.v)for(const k in S.locks)if(S.locks[k]===-1)S.locks[k]=2}
 
@@ -219,10 +225,13 @@ function draw(){
   const H=hols(),Y=utc(S.year,0,1),end=utc(S.year+1,0,1),P=plan=solve(S,H,today),mark={};
   P.out.forEach(b=>{for(let d=b.s;d<=b.e;d++)mark[d]='w'+' b'+(d===b.s?' a':'')+(d===b.e?' z':'');b.p.forEach(d=>mark[d]=mark[d].replace('w','p'))});
   const hn={};H.forEach(h=>{const d=parse(h.d);hn[d]=h.n;mark[d]=(mark[d]||'').replace(/^[wp]/,'')+' h'});
-  const act=document.activeElement,T=long(S),R=S.alt,U=T?'shift':'day',un=n=>n===1?U:U+'s',cp=cap(S);
-  if(act!==$('shs'))$('shs').value=S.sh;$('alt').value=+R;$('conv').hidden=!T;$('rotb').hidden=!R;$('wdb').hidden=R;$('daysl').textContent=T?'Vacation days (8 hours each)':'Vacation days';$('keepl').textContent=T?'8-hour days to hold back or carry over':'Days to hold back or carry over';
-  $('conv').textContent=`${cp.h} hours covers ${cp.n} ${un(cp.n)} of ${S.sh} hours${cp.left?`, with ${cp.left} hours left over`:''}.`;
-  const c0=today-cyc(today);$('rot').innerHTML=Array.from({length:14},(_,i)=>`<button data-i="${i}" aria-pressed="${S.rot.includes(i)}" aria-label="${WD[dow(c0+i)]} ${sh(c0+i)}">${WD[dow(c0+i)]}<br>${sh(c0+i)}</button>`).join('');
+  const act=document.activeElement,T=long(S),R=S.alt,U=T?'shift':'day',un=n=>n===1?U:U+'s',cp=cap(S),M=mixed(S),k=M?P.g/4:1,am=n=>`${n*k} ${M?(n*k===1?'hour':'hours'):un(n)}`,bd=P.over?P.nd:P.out.reduce((a,b)=>a+b.p.length,0);
+  if(act!==$('shs'))$('shs').value=S.sh;$('alt').value=+R;$('conv').hidden=!T&&!M;$('rotb').hidden=!R;$('wdb').hidden=R;$('daysl').textContent=T?'Vacation days (8 hours each)':'Vacation days';$('keepl').textContent=T?'8-hour days to hold back or carry over':'Days to hold back or carry over';
+  $('conv').textContent=M?`${cp.h} hours to use. A short shift only uses its own hours.`:`${cp.h} hours covers ${cp.n} ${un(cp.n)} of ${S.sh} hours${cp.left?`, with ${cp.left} hours left over`:''}.`;
+  const c0=today-cyc(today);$('rot').innerHTML=Array.from({length:14},(_,i)=>`${i%7?'':`<span>Week ${i?'two':'one'}</span>`}<button data-i="${i}" aria-pressed="${S.rot.includes(i)}" aria-label="${WD[dow(c0+i)]} ${sh(c0+i)}${S.rot.includes(i)&&shortOf(S,i)?', '+shortOf(S,i)+' hour shift':''}">${WD[dow(c0+i)]}<br>${sh(c0+i)}${S.rot.includes(i)&&shortOf(S,i)?`<br>${shortOf(S,i)} h`:''}</button>`).join('');
+  const sl=k=>S.alt?`Week ${k<7?'one':'two'}, ${DN[dow(c0+k)]}`:DN[k],ks=(S.alt?[...S.rot]:[...S.wd]).sort((a,b)=>S.alt?a-b:(a+6)%7-(b+6)%7),sv=$('shd').value;
+  $('shd').innerHTML=ks.map(k=>`<option value="${k}">${sl(k)}</option>`).join('');if(ks.includes(+sv)&&sv!=='')$('shd').value=sv;
+  $('shl').innerHTML=ks.filter(k=>shortOf(S,k)).map(k=>`<li><strong>${sl(k)}: ${shortOf(S,k)} hours</strong><button data-s="${k}" aria-label="Remove short shift, ${sl(k)}">Remove</button></li>`).join('');
   if(act!==$('days'))$('days').value=S.days;if(act!==$('keep'))$('keep').value=S.keep;
   $('yr').value=S.year;$('bigm').value=S.bigm;$('gap').value=S.gap;$('bigrow').hidden=S.style!=='big';
   document.querySelectorAll('#style button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.style));
@@ -230,12 +239,12 @@ function draw(){
   document.querySelectorAll('#fav button').forEach(b=>b.setAttribute('aria-pressed',S.fav.includes(+b.dataset.i)));
   const mx=Math.max(0,...P.out.map(b=>b.len));
   let hd=0;for(let d=Y;d<end;d++)if(works(S,d)&&d in hn)hd++;
-  const yr=hd+(P.over?P.need:P.used); // regular days off are left out, since not everyone gets weekends
-  $('sum').textContent=P.over?`${P.over} ${un(P.over)} too many`:S.auto?`${yr} vacation days and holidays`:P.need?'Just the days you need so far':'Nothing booked yet';
-  const bk=P.over?P.need:P.used,rem=P.B0-bk;$('c3').textContent=yr;$('cb').textContent=P.out.length?`${P.out.length} ${P.out.length===1?'break':'breaks'}, longest ${mx} days in a row`:'Just your holidays, before you book anything';$('c0').textContent=P.B0;$('c0l').textContent=(T?'shifts ':'')+(S.keep?`to use, ${S.keep}${T?' days':''} held`:'to use');$('c1').textContent=bk;$('c2').textContent=Math.abs(rem);$('c2l').textContent=rem<0?'over':'remaining';$('cnt').className=rem<0?'over':'';$('bar').firstChild.style.width=(P.B0?Math.min(100,bk/P.B0*100):bk?100:0)+'%';
-  $('left').textContent=P.over?`You've picked ${P.need} ${un(P.need)} but have ${P.B0}. Remove ${P.over} to max out the rest.`:'';$('max').disabled=!!P.over||!!P.fail||!P.B0;$('max').textContent=S.auto?'See my days off':'Get me the most days off';
-  $('sub').textContent=P.out.length?`${P.over?P.need:P.used} vacation ${un(P.over?P.need:P.used)} + ${hd} ${hd===1?'holiday':'holidays'} on days you normally work. Your regular days off aren't in this total.`:'Add any days you need, then tap the button to fill in the rest.';
-  $('warn').textContent=P.over?`You've picked ${P.need} ${un(P.need)} but have ${P.B0}. They're all shown below so you can choose which to drop.`:P.fail?`Those days don't fit together. Try removing one.`:P.bigMissed?`No 16-day trip fits there with these days and rules. Try another month.`:P.used<P.B?`${P.B-P.used} ${un(P.B-P.used)} couldn't be placed under these rules.`:'';
+  const yr=hd+bd; // regular days off are left out, since not everyone gets weekends
+  $('sum').textContent=P.over?`${am(P.over)} too many`:S.auto?`${yr} vacation days and holidays`:P.need?'Just the days you need so far':'Nothing booked yet';
+  const bk=P.over?P.need:P.used,rem=P.B0-bk;$('c3').textContent=yr;$('cb').textContent=P.out.length?`${P.out.length} ${P.out.length===1?'break':'breaks'}, longest ${mx} days in a row`:'Just your holidays, before you book anything';$('c0').textContent=P.B0*k;$('c0l').textContent=(M?'hours ':T?'shifts ':'')+(S.keep?`to use, ${S.keep}${T||M?' days':''} held`:'to use');$('c1').textContent=bk*k;$('c2').textContent=Math.abs(rem)*k;$('c2l').textContent=rem<0?'over':'remaining';$('cnt').className=rem<0?'over':'';$('bar').firstChild.style.width=(P.B0?Math.min(100,bk/P.B0*100):bk?100:0)+'%';
+  $('left').textContent=P.over?`You've picked ${am(P.need)} but have ${P.B0*k}. Remove ${P.over*k} to max out the rest.`:'';$('max').disabled=!!P.over||!!P.fail||!P.B0;$('max').textContent=S.auto?'See my days off':'Get me the most days off';
+  $('sub').textContent=P.out.length?`${bd} vacation ${un(bd)}${M?` (${am(P.over?P.need:P.used)})`:''} + ${hd} ${hd===1?'holiday':'holidays'} on days you normally work. Your regular days off aren't in this total.`:'Add any days you need, then tap the button to fill in the rest.';
+  $('warn').textContent=P.over?`You've picked ${am(P.need)} but have ${P.B0*k}. They're all shown below so you can choose which to drop.`:P.fail?`Those days don't fit together. Try removing one.`:P.bigMissed?`No 16-day trip fits there with these days and rules. Try another month.`:P.B-P.used>=P.mn?`${am(P.B-P.used)} couldn't be placed under these rules.`:M&&S.auto&&P.used<P.B?`${am(P.B-P.used)} left over. That's not enough for another shift.`:'';
   const lead=m=>dow(utc(S.year,m,1)),cnt=m=>utc(S.year,m+1,1)-utc(S.year,m,1);
   $('year').innerHTML=MN.map((M,m)=>`<button data-m="${m}" aria-label="Go to ${M}">${M.slice(0,3)}<div class="mini">${'<i class="x"></i>'.repeat(lead(m))}${Array.from({length:cnt(m)},(_,i)=>`<i class="${mark[utc(S.year,m,i+1)]||''}"></i>`).join('')}</div></button>`).join('');
   const key=S.year+'';
@@ -244,7 +253,7 @@ function draw(){
   const one=b=>b.p.length===1&&S.locks[iso(b.p[0])]===1,gr={};P.out.forEach(b=>{if(one(b))(gr[dow(b.p[0])]??=[]).push(b)});
   const groups=Object.entries(gr).filter(([,a])=>a.length>2),inG=new Set(groups.flatMap(([,a])=>a));
   $('list').innerHTML=(groups.map(([w,a])=>`<li><div class="n">${a.length}<small>${WD[w]}s off</small></div><div><h3>${DN[w]}s off</h3><p>${sh(a[0].p[0])} to ${sh(a[a.length-1].p[0])}, on their own</p><p><strong>Book ${a.length}:</strong> ${a.map(b=>sh(b.p[0])).join(', ')}</p><div class="row"><button data-g="${w}">Remove these</button></div></div></li>`).join('')+P.out.map((b,i)=>{if(inG.has(b))return'';const r=[];b.p.forEach(d=>{const q=r[r.length-1];q&&q[1]===d-1?q[1]=d:r.push([d,d])});const kept=b.p.every(d=>S.locks[iso(d)]===1);
-    return`<li><div class="n">${b.len}<small>days in a row</small></div><div><h3>${esc(name(b,H))}</h3><p>${range(b.s,b.e)}</p><p>${b.p.length?`<strong>Book ${b.p.length}:</strong> ${r.map(q=>range(...q)).join(', ')}`:`Free. No vacation ${T?'shifts':'days'} needed.`}</p><div class="row"${b.p.length&&S.auto&&!P.over?'':' hidden'}><button data-k="${i}" aria-pressed="${kept}">${kept?'Kept':'Keep'}</button><button data-x="${i}">Swap it</button></div>${!b.p.length||S.auto&&!P.over?'':`<div class="row"><button data-r="${i}">Remove</button></div>`}</div></li>`}).join(''))||'<li style="display:block">Your breaks will show up here.</li>';
+    return`<li><div class="n">${b.len}<small>days in a row</small></div><div><h3>${esc(name(b,H))}</h3><p>${range(b.s,b.e)}</p><p>${b.p.length?`<strong>Book ${b.p.length}${M?` (${b.p.reduce((a,d)=>a+hoursOn(S,d),0)} hours)`:''}:</strong> ${r.map(q=>range(...q)).join(', ')}`:`Free. No vacation ${T?'shifts':'days'} needed.`}</p><div class="row"${b.p.length&&S.auto&&!P.over?'':' hidden'}><button data-k="${i}" aria-pressed="${kept}">${kept?'Kept':'Keep'}</button><button data-x="${i}">Swap it</button></div>${!b.p.length||S.auto&&!P.over?'':`<div class="row"><button data-r="${i}">Remove</button></div>`}</div></li>`}).join(''))||'<li style="display:block">Your breaks will show up here.</li>';
   $('hols').innerHTML=[...H].sort((a,b)=>a.d<b.d?-1:1).map(h=>{const d=parse(h.d);return`<li><span><strong>${WD[dow(d)]} ${sh(d)}</strong> ${esc(h.n)}</span><button data-h="${esc(h.d)}" aria-label="Remove ${esc(h.n)}">Remove</button></li>`}).join('');
   const cg=[],wk={};let q=null;for(let d=Y;d<end;d++){if(!works(S,d)||d in hn)continue;const v=S.locks[iso(d)];if(!v||v===2){q=null;continue}if(q&&q.v===v){q.b=d;q.l.push(d)}else cg.push(q={v,a:d,b:d,l:[d]})}
   cg.forEach(c=>{if(c.v===1&&c.l.length===1)(wk[dow(c.a)]??=[]).push(c)});
@@ -265,8 +274,12 @@ $('days').onchange=e=>{edit(()=>S.days=num(e.target.value));e.target.value=S.day
 $('yr').onchange=e=>edit(()=>S.year=+e.target.value);$('bigm').onchange=e=>edit(()=>S.bigm=+e.target.value);$('gap').onchange=e=>edit(()=>S.gap=+e.target.value);
 $('shs').onchange=e=>{const h=hrs(e.target.value);edit(()=>{if(h>=12&&S.sh<12)S.alt=true;if(h<12&&S.sh>=12)S.alt=false;S.sh=h});e.target.value=S.sh;if(long(S))$('rotd').open=true};
 $('alt').onchange=e=>edit(()=>S.alt=e.target.value==='1');
-$('rot').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;edit(()=>S.rot=S.rot.includes(i)?S.rot.filter(x=>x!==i):[...S.rot,i]);$('rot').children[i].focus()};
-$('flip').onclick=()=>edit(()=>S.rot=S.rot.map(i=>(i+7)%14));
+$('rot').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;edit(()=>S.rot=S.rot.includes(i)?S.rot.filter(x=>x!==i):[...S.rot,i]);$('rot').querySelector(`[data-i="${i}"]`).focus()};
+$('flip').onclick=()=>edit(()=>{S.rot=S.rot.map(i=>(i+7)%14);S.sr=Object.fromEntries(Object.entries(S.sr).map(([k,h])=>[(+k+7)%14,h]))});
+$('shf').onsubmit=e=>{e.preventDefault();const d=$('shd').value,h=Math.round(+$('shh').value*4)/4;if(d===''){$('shm').textContent='Tap the days you work first.';return}
+  if(!(h>0&&h<S.sh)){$('shm').textContent=`A short shift has to be less than your usual ${S.sh} hours.`;return}
+  edit(()=>(S.alt?S.sr:S.sw)[d]=h);$('shh').value='';$('shm').textContent='Added.'};
+$('shl').onclick=e=>{const b=e.target.closest('button');if(b){edit(()=>delete(S.alt?S.sr:S.sw)[b.dataset.s]);$('shm').textContent='Removed.'}};
 $('gs').oninput=e=>{$('gn').hidden=!(+e.target.value>8)};
 $('style').onclick=e=>{const b=e.target.closest('button');if(b)edit(()=>S.style=b.dataset.s)};
 for(const k of['wd','fav'])$(k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;edit(()=>S[k]=S[k].includes(i)?S[k].filter(x=>x!==i):[...S[k],i])};
@@ -289,7 +302,7 @@ $('rep').onsubmit=e=>{e.preventDefault();const L=reps(),H=new Set(hols().map(h=>
 const dates=(x,y,m)=>{const a=$(x).value,b=$(y).value||a;if(!a)return;if(b<a){$(m).textContent='The last day is before the first day.';return}
   const H=new Set(hols().map(h=>h.d)),L=[];for(let d=parse(a);d<=parse(b);d++)if(works(S,d)&&!H.has(iso(d)))L.push(iso(d));
   if(!L.length)$(m).textContent='Those are already normal days off.';return L.length?L:null};
-$('block').onsubmit=e=>{e.preventDefault();const L=dates('ba','bb','cmsg');if(!L)return;edit(()=>{L.forEach(k=>S.locks[k]=1);S.auto=false});e.target.reset();tell(`Added. That uses ${L.length} ${long(S)?'shift':'vacation day'}${L.length===1?'':'s'}.`)};
+$('block').onsubmit=e=>{e.preventDefault();const L=dates('ba','bb','cmsg');if(!L)return;edit(()=>{L.forEach(k=>S.locks[k]=1);S.auto=false});e.target.reset();tell(`Added. That uses ${mixed(S)?L.reduce((a,k)=>a+hoursOn(S,parse(k)),0)+' vacation hours':`${L.length} ${long(S)?'shift':'vacation day'}${L.length===1?'':'s'}`}.`)};
 $('cant').onsubmit=e=>{e.preventDefault();const L=dates('ca','cb','nmsg');if(!L)return;edit(()=>L.forEach(k=>S.locks[k]=-1));e.target.reset();$('nmsg').textContent='Blocked.'+(S.auto?' Your plan moved to the next best days.':'')};
 $('need').onclick=e=>{const b=e.target.closest('button');if(b){edit(()=>{b.dataset.l.split(',').forEach(d=>delete S.locks[iso(+d)]);S.auto=false});tell('Removed.')}};
 $('blk').onclick=e=>{const b=e.target.closest('button');if(b){edit(()=>b.dataset.l.split(',').forEach(d=>delete S.locks[iso(+d)]));$('nmsg').textContent='Freed up.'}};
