@@ -23,8 +23,8 @@ A vacation day planner. People enter how many days they get and the dates they n
 - `solve()` picks the breaks. `ontario()` makes the starting holiday list, which people can edit.
 - Each date in `S.locks` is `1` (must have off), `-1` (can't get) or `2` (unbooked by tapping, so don't fill it in again).
 - `S.auto` is true after "Get me the most days off" is tapped. Adding or removing a must-have date turns it off.
-- `S.sh` is `8` or `12` hours. At `12`, `S.rot` lists the days worked in a repeating 14-day cycle that starts on a Monday, and `works()` decides if a date is a work day.
-- `S.days` and `S.keep` are always 8-hour days. `cap()` turns them into shifts, so a 12-hour shift uses 1.5.
+- `S.sh` is the hours in a shift. `S.alt` is true when the schedule repeats every two weeks, and then `S.rot` lists the days worked in a 14-day cycle that starts on a Monday. Otherwise `S.wd` lists the weekdays worked. `works()` decides if a date is a work day. Entering 12 hours or more turns `S.alt` on.
+- When a shift is over 8 hours, `S.days` and `S.keep` are 8-hour days and `cap()` turns them into shifts, so a 12-hour shift uses 1.5. At 8 hours or less, one day is one shift.
 - Total days off counts every weekend and holiday in the year, plus vacation days. The line under the counter counts only days inside breaks.
 
 ## Writing style
