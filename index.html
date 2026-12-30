@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vacation maximizer</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vacation">
+<meta name="theme-color" content="#0b2c40">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(rubik-400.woff2) format('woff2')}@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(rubik-500.woff2) format('woff2')}@font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(rubik-700.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062433);--ink:light-dark(#0b2c40,#eaf6fa);--sky:light-dark(#86d9ea,#0b4058);--soft:light-dark(#e3f5f9,#0c354a);--pto:light-dark(#d93a17,#ff6a45);--onpto:light-dark(#fff,#2a0a02);--hol:#ffc531;--wk:light-dark(#ffc9b8,#7d3a2a);--line:light-dark(#9ccbd8,#2c6279)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:1100px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05}h2{font-size:25px;line-height:1.1}h3{font-size:18px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px}
+button{cursor:pointer;font-weight:500}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pto);outline-offset:2px}
+label{font-weight:500}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--sky)}.top .in{display:grid;gap:22px}
+@media(min-width:820px){.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}}
+.ctl{display:grid;gap:16px}.step{display:flex;gap:6px}.step input{width:76px;text-align:center;font-weight:700;font-size:20px}.step button{width:46px;font-size:22px;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:8px 4px;line-height:1.2;font-size:15px}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big{text-wrap:balance;font-size:clamp(34px,9.6vw,44px);font-weight:700;line-height:1.05}
+#year{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;align-items:start}
+#year button{all:unset;cursor:pointer;display:block;font-size:13px;font-weight:500}#year button:focus-visible{outline:3px solid var(--pto);outline-offset:3px}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:3px}
+.mini i{aspect-ratio:1;border-radius:30%;background:var(--soft)}
+.mini .x{background:none}.mini .w{background:var(--wk)}.mini .p{background:var(--pto)}.mini .h{background:var(--hol)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:12px}.key b{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+</style>
+<style>
+#cnt{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px)}
+#cnt .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:4px;align-items:center;text-align:center;font-size:13px;line-height:1.2}
+#cnt strong{display:block;font-size:26px;line-height:1.1}#cnt #ct{background:var(--hol);color:#2b2000;border-radius:10px;padding:4px 2px;font-weight:500}#cnt #ct strong{font-size:32px;line-height:1}
+#bar{height:8px;border-radius:4px;background:light-dark(#ffffff38,#0b2c4038);margin-top:8px;overflow:hidden}#bar i{display:block;height:100%;background:var(--hol)}
+#cnt.over #cr{background:var(--pto);color:var(--onpto);border-radius:8px}#cnt.over #bar i{background:var(--pto)}
+#res,details{scroll-margin-top:122px}
+</style>
+<div id="cnt" role="status"><div class="in"><div class="nums"><div><strong id="c0"></strong><span id="c0l">to use</span></div><div><strong id="c1"></strong>booked</div><div id="cr"><strong id="c2"></strong><span id="c2l"></span></div><div id="ct"><strong id="c3"></strong>total days off</div></div><div id="bar"><i></i></div><p id="cb" style="font-size:14px;text-align:center;margin-top:6px"></p></div></div>
+<style>
+.hd{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline}#status{font-size:14px}
+#hello{display:none;gap:14px;max-width:620px}#hello button{justify-self:start}#go label{display:grid;gap:4px;flex:1 1 200px}#go button{align-self:end;background:var(--pto);color:var(--onpto);border-color:var(--pto);min-height:52px;font-weight:700}#go input,#go select{min-height:52px;font-size:20px}
+.new #hello{display:grid}.new #cnt,.new main,.new .ctl,.new .two{display:none}
+#exbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:12px 14px}
+.box{background:var(--bg);border:2px solid var(--pto);border-radius:12px;padding:14px}.box ol{margin:8px 0 0;padding-left:22px}#noacc{background:var(--bg);border:2px solid var(--pto);border-radius:12px;padding:14px;display:grid;gap:10px;justify-items:start}
+textarea{font:inherit;color:inherit;background:var(--bg);width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px}
+</style>
+<header class="top band"><div class="in">
+<div class="hd"><h1>Vacation maximizer</h1><p id="status" role="status"></p></div>
+<div id="inst" class="box" hidden><strong id="inst-h"></strong><ol id="inst-l"><li>Tap the Share button in Safari. It's a square with an arrow pointing up.</li><li>Tap Add to Home Screen, then Add.</li><li>Close Safari and open Vacation from your home screen.</li></ol></div>
+<div id="hello"><h2>Get the most time off from your vacation days</h2><p>Tell it how many days you get and which dates you need. It books the rest around weekends and holidays.</p>
+<form id="go" class="row"><label for="gd">How many vacation days do you get?<input id="gd" type="number" inputmode="numeric" min="1" max="80" required placeholder="15"></label><label for="gy">Which year?<select id="gy"></select></label><button>Start my plan</button></form>
+<button id="exon">Show me an example</button><details><summary style="font-size:17px">I already have a backup</summary><label for="bk2">Paste your backup text</label><textarea id="bk2" rows="3" spellcheck="false"></textarea><div class="row" style="margin:8px 0"><button id="bkl2" type="button">Load it</button></div><label for="bki2">Or pick your backup file</label><input id="bki2" type="file" accept=".txt,.json,text/plain,application/json" style="max-width:100%;margin-top:4px"><p id="bkm2" role="status" style="margin-top:8px"></p></details><p style="font-size:15px">Everything you enter stays on this device. There are no accounts, and nothing is sent anywhere.</p></div>
+<div id="exbar" hidden><p><strong>This is an example.</strong> Nothing you change here is saved.</p><button id="exoff">Use my own numbers</button></div>
+<div class="ctl">
+<div class="row" style="gap:16px">
+<div><label for="days">Vacation days</label><div class="step"><button id="less" aria-label="One day fewer">−</button><input id="days" type="number" inputmode="numeric" min="0" max="80"><button id="more" aria-label="One day more">+</button></div></div>
+<div><label for="yr">Year</label><br><select id="yr"></select></div></div>
+</div>
+<style>
+.two>div+div{margin-top:26px}@media(min-width:820px){.two>div+div{margin-top:0}}
+form.dt{margin-top:12px}.dt label{display:grid;gap:4px;flex:1 1 130px;max-width:220px}.dt button{align-self:end;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two .seg{margin-top:10px;max-width:520px}.two #mode{grid-template-columns:1fr 1fr}
+.ls{list-style:none;padding:0;margin:6px 0 0;max-width:560px}.ls li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+#max{width:100%;max-width:520px;min-height:62px;margin-top:14px;font-size:20px;font-weight:700;background:var(--pto);color:var(--onpto);border-color:var(--pto)}
+summary{cursor:pointer;font-size:20px;font-weight:700;min-height:44px;padding:8px 0}
+</style>
+<div class="two"><div><h2>1. Days you absolutely need</h2>
+<div class="seg" id="mode" role="group" aria-label="How to enter days"><button data-m="1">Dates</button><button data-m="0">Same day every week</button></div>
+<form id="block" class="row dt"><label for="ba">First day<input id="ba" type="date" required></label><label for="bb">Last day<input id="bb" type="date"></label><button>Add</button></form>
+<form id="rep" class="row dt"><label>Day<select id="rd"></select></label><label>From<select id="ra"></select></label><label>To<select id="rb"></select></label><button>Add</button></form>
+<p id="cmsg" role="status" style="margin-top:8px"></p><ul id="need" class="ls"></ul>
+<p id="left" style="margin-top:10px;font-weight:700;font-size:18px"></p></div>
+<div><h2>2. Max out the rest</h2>
+<div class="seg" id="style" role="group" aria-label="Kind of time off"><button data-s="week">Week-long breaks</button><button data-s="big">One big trip</button><button data-s="long">Long weekends</button></div>
+<div id="bigrow" class="row" style="margin-top:10px"><label for="bigm">Big trip in</label><select id="bigm"></select></div>
+<button id="max">Get me the most days off</button></div></div>
+</div></header>
+
+<style>
+#list{display:grid;gap:0 40px;margin:12px 0 18px;padding:0;list-style:none}@media(min-width:820px){#list{grid-template-columns:1fr 1fr}}
+#list li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 12px;padding:14px 0;border-bottom:1.5px solid var(--line)}
+.n{font-size:38px;font-weight:700;line-height:1;color:var(--pto);text-align:center}.n small{display:block;font-size:13px;font-weight:500;color:var(--ink);margin-top:3px}
+#list .row{margin-top:8px;gap:8px}
+</style>
+<main><section class="band" id="res"><div class="in"><div class="two"><div aria-live="polite"><p class="big" id="sum"></p><p id="sub" style="margin-top:8px"></p><p id="warn" style="font-weight:500"></p></div>
+<div><div id="year"></div><div class="key"><span><b style="background:var(--pto)"></b>Book it</span><span><b style="background:var(--hol)"></b>Holiday</span><span><b style="background:var(--wk)"></b>Weekend in a break</span></div></div></div>
+<div id="noacc" hidden style="margin-top:22px"><p id="bkn"></p><button id="nab">Save a backup file</button></div>
+<h2 style="margin-top:28px">Your breaks</h2><ul id="list"></ul>
+<div class="row"><button id="copy">Copy the dates</button><button id="ics" hidden>Save calendar file</button><button id="undo">Undo last</button><button id="clear">Start over</button></div><p id="msg" role="status" style="margin-top:8px;min-height:24px"></p></div></section>
+
+<style>
+.chg{background:var(--soft)}
+#months{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px;padding:3px 3px 12px}
+.m{flex:0 0 min(100%,340px);scroll-snap-align:start;background:var(--bg);border-radius:16px;padding:14px}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;margin-top:8px;text-align:center}.g span{font-size:13px}
+.g button{min-height:44px;padding:0;border:0;border-radius:0;background:none;font-weight:400;opacity:1}
+.g .w{background:var(--wk)}.g .p{background:var(--pto);color:var(--onpto);font-weight:700}.g .h{background:var(--hol);color:#2b2000;font-weight:700}
+.g .o{color:light-dark(#4f7484,#8fb4c2)}.g .a{border-radius:14px 0 0 14px}.g .z{border-radius:0 14px 14px 0}.g .a.z,.g .h:not(.b){border-radius:14px}
+.g .lock{box-shadow:inset 0 0 0 3px var(--ink)}.g .no{text-decoration:line-through;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:10px}
+</style>
+<section class="band chg"><div class="in"><details id="cantd"><summary>Can't get some of those days?</summary><p style="max-width:65ch">Block dates someone senior already has. Your vacation days move to the next best spot.</p>
+<form id="cant" class="row dt"><label for="ca">First day<input id="ca" type="date" required></label><label for="cb">Last day<input id="cb" type="date"></label><button>Block</button></form><p id="nmsg" role="status" style="margin-top:8px"></p><ul id="blk" class="ls"></ul></details>
+<details id="cald" style="margin-top:10px"><summary>Tap days on a calendar</summary>
+<div class="row" style="justify-content:space-between"><p style="flex:1 1 200px;max-width:60ch">Tap an open day to book it. Tap a booked day to unbook it. Nothing else in your plan moves when you unbook.</p><div class="row"><button id="prev" aria-label="Previous month">←</button><button id="next" aria-label="Next month">→</button></div></div>
+<div id="months" tabindex="0" aria-label="Calendar"></div></details></div></section>
+
+<style>
+.set{display:grid;gap:30px 48px;margin-top:16px}@media(min-width:820px){.set{grid-template-columns:1fr 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}.chips button{padding:6px 11px}
+#hols{list-style:none;padding:0;margin:8px 0}#hols li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+</style>
+<section class="band"><div class="in"><details><summary>Settings: holidays, carryover, work days</summary><div class="set"><div>
+<label for="keep">Days to hold back or carry over</label><br><input id="keep" type="number" inputmode="numeric" min="0" max="80" style="width:90px;margin:6px 0 18px"><br>
+<label for="gap">Shortest gap between breaks</label><br><select id="gap" style="margin:6px 0 18px"><option value="1">No minimum</option><option value="7">1 week</option><option value="14">2 weeks</option><option value="21">3 weeks</option><option value="28">4 weeks</option></select>
+<h3>Days you normally work</h3><div class="chips" id="wd"></div>
+<h3>Months to favour</h3><div class="chips" id="fav"></div></div>
+<div><h3>Holidays and shutdown days</h3><p>Starts with the usual Ontario holidays. If you live somewhere else or your work is different, remove the ones you don't get and add your own. Add any days your work shuts down too.</p><ul id="hols"></ul>
+<form id="add" class="row"><input id="hd" type="date" required aria-label="Holiday date"><input id="hn" placeholder="Name" aria-label="Holiday name" maxlength="40" style="flex:1 1 130px"><button>Add</button></form></div></div></details>
+<details><summary>Back up, move or clear your plan</summary><p style="max-width:65ch">Your plan is only on this device, so save a backup once in a while. You can also use it to move your plan to another phone or computer.</p><p id="bkwhen" style="margin:8px 0"></p><div class="row"><button id="bkf">Save a backup file</button></div><label for="bki" style="display:block;margin-top:14px">Load a backup file</label><input id="bki" type="file" accept=".txt,.json,text/plain,application/json" style="max-width:100%;margin-top:4px"><label for="bk" style="display:block;margin-top:14px">Or use backup text</label><textarea id="bk" rows="4" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bkc">Copy my backup</button><button id="bkl">Load from the box</button><button id="wipe">Clear everything</button></div><p id="bkm" role="status" style="margin-top:8px"></p></details>
+<p style="font-size:14px;margin-top:18px">This is a planning tool. Check your holidays and get your dates approved at work before you book anything.</p></div></section></main>
+
+<script>
+{
+const num=v=>Math.max(0,Math.min(80,Math.round(+v)||0)),$=i=>document.getElementById(i),MN='January February March April May June July August September October November December'.split(' '),DN='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' '),WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),D=864e5,utc=(y,m,d)=>Date.UTC(y,m,d)/D;
+const iso=n=>new Date(n*D).toISOString().slice(0,10),parse=s=>{const[a,b,c]=s.split('-').map(Number);return utc(a,b-1,c)},dow=n=>(n+4)%7;
+const mon=n=>new Date(n*D).getUTCMonth(),dom=n=>new Date(n*D).getUTCDate(),sh=n=>MN[mon(n)].slice(0,3)+' '+dom(n),range=(a,b)=>a===b?sh(a):mon(a)===mon(b)?sh(a)+' to '+dom(b):sh(a)+' to '+sh(b);
+const now=new Date(),today=utc(now.getFullYear(),now.getMonth(),now.getDate());
+function ontario(y){
+  const nth=(m,k)=>{let d=utc(y,m,1);while(dow(d)!==1)d++;return d+7*(k-1)};
+  const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,q=h+l-7*m+114;
+  let v=utc(y,4,24);while(dow(v)!==1)v--;
+  const x=utc(y,11,25),L=[[utc(y,0,1),"New Year's Day"],[nth(1,3),'Family Day'],[utc(y,(q/31|0)-1,q%31+1)-2,'Good Friday'],[v,'Victoria Day'],[utc(y,6,1),'Canada Day'],[nth(7,1),'Civic Holiday'],[nth(8,1),'Labour Day'],[nth(9,2),'Thanksgiving'],[x,'Christmas Day'],[x+1,'Boxing Day']];
+  const w=dow(x),li='Christmas, day in lieu (check yours)';if(w===6)L.push([x+2,li],[x+3,li]);if(w===0)L.push([x+2,li]);if(w===5)L.push([x+3,li]);
+  for(const[d,n]of[[utc(y,0,1),"New Year's"],[utc(y,6,1),'Canada Day']])if(dow(d)%6===0)L.push([d+(dow(d)?2:1),n+', day in lieu (check yours)']);
+  return L.map(([d,n])=>({d:iso(d),n}));
+}
+const base=()=>({year:now.getMonth()>8?now.getFullYear()+1:now.getFullYear(),days:null,keep:0,style:'week',bigm:7,gap:14,wd:[1,2,3,4,5],fav:[11],hol:{},locks:{},auto:false,v:2});
+let S=base(),hist=[],plan=null,cal='',touched=false;
+const hols=()=>S.hol[S.year]||ontario(S.year);
+
+function solve(S,H0,today){
+  const Y=utc(S.year,0,1),n=utc(S.year+1,0,1)-Y,H=n+12,B0=Math.max(0,S.days-S.keep),hs=new Set(H0.map(h=>parse(h.d)-Y));hs.add(n);
+  const off=[],can=[],lock=[],w=[];
+  for(let i=0;i<=H;i++){const k=iso(Y+i),l=S.locks[k];off[i]=!S.wd.includes(dow(Y+i))||hs.has(i);lock[i]=l===1&&!off[i]&&i<n;can[i]=off[i]||(i<n&&l!==-1&&l!==2&&(Y+i>=today||lock[i]));w[i]=S.fav.includes(mon(Y+Math.min(i,n-1)))?(i<n?1.25:1.26):1}
+  const need=lock.filter(Boolean).length,au=S.auto&&need<=B0,B=au?B0:need,over=Math.max(0,need-B0);
+  const fr=[],free=[];for(let i=0;i<n;i++)if(off[i]&&(!i||!off[i-1])){let e=i,h=false;while(e<=H&&off[e]){if(hs.has(e)&&S.wd.includes(dow(Y+e)))h=true;e++}if(h&&e-i>=5){fr[i]=e-i;free.push({s:Y+i,e:Y+e-1,len:e-i,p:[]})}}
+  const wrap=o=>({...o,out:[...o.out,...free.filter(q=>!o.out.some(b=>b.s<=q.s&&b.e>=q.e))].sort((a,b)=>a.s-b.s)});
+  const run=(min,max,gap,big)=>{
+    const W=(B+1)*2,f=new Float64Array((H+1)*W),ch=new Int16Array((H+1)*W).fill(-1);
+    if(big)for(let b=0;b<=B;b++)f[H*W+b*2+1]=-1e6;
+    for(let i=H-1;i>=0;i--){
+      for(let k=0;k<W;k++)f[i*W+k]=lock[i]?-1e9:f[(i+1)*W+k];
+      if(i&&off[i-1])continue;
+      let c=0,v=0,has=false;
+      for(let e=i;e<H&&e-i<60;e++){
+        if(!can[e])break;if(!off[e]&&++c>B)break;v+=w[e]-(fr[e]||0);has=has||lock[e];
+        if(off[e+1]||lock[e+1]||!c)continue;
+        const len=e-i+1;if(!has&&(len<min||len>max))continue;
+        let nx=Math.min(H,e+1+gap);for(let j=e+2;j<nx;j++)if(lock[j]){nx=e+2;break}
+        const isBig=len>=16&&(S.bigm<0||mon(Y+i+(len>>1))===S.bigm),val=v+len*len*.001;
+        for(let b=c;b<=B;b++)for(let g=0;g<2;g++){const t=val+f[nx*W+(b-c)*2+(g&&!isBig?1:0)],k=i*W+b*2+g;if(t>f[k]+1e-9){f[k]=t;ch[k]=e}}
+      }
+    }
+    const out=[];let i=0,b=B,g=big?1:0;const score=f[b*2+g];
+    while(i<H){const e=ch[i*W+b*2+g];if(e<0){i++;continue}
+      const p=[];for(let j=i;j<=e;j++)if(!off[j])p.push(Y+j);const len=e-i+1;out.push({s:Y+i,e:Y+e,len,p});
+      if(g&&len>=16&&(S.bigm<0||mon(Y+i+(len>>1))===S.bigm))g=0;b-=p.length;
+      let nx=Math.min(H,e+1+gap);for(let j=e+2;j<nx;j++)if(lock[j]){nx=e+2;break}i=nx}
+    return{out,used:B-b,score,bigMissed:!!g};
+  };
+  const T=S.style==='long'?[[3,5],[3,9],[3,60]]:S.style==='big'?[[9,23],[4,23],[2,60]]:[[9,60],[4,60],[2,60]];
+  let best=null;
+  for(const[a,z]of T)for(const gp of[...new Set([S.gap,1])]){const r=run(a,z,gp,au&&S.style==='big');if(r.score>-1e8&&(!best||r.used>best.used))best=r;if(best&&best.used===B)return wrap({...best,B,B0,need,over})}
+  return wrap(best?{...best,B,B0,need,over}:{out:[],used:0,B,B0,need,over,fail:true});
+}
+self.solve=solve;self.ontario=ontario;
+
+const KEY='vacation-maximizer-v1',BK=KEY+'-backup',stat=t=>$('status').textContent=t;
+let mine=null,ok=true;
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));ok=true}catch{ok=false}},local=()=>stat(ok?'Saved on this device':'Not saving here. Save a backup file');
+function save(){if(mine)return;store();local()}
+function edit(fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();touched=true;save();draw()}
+function good(o){return o&&typeof o==='object'&&Number.isInteger(o.year)&&Array.isArray(o.wd)&&Array.isArray(o.fav)}
+function load(o){if(!good(o))return;const D8=/^\d{4}-\d\d-\d\d$/,b=base(),pick=(v,l,d)=>l.includes(v)?v:d,hol={},locks={};
+  for(const y in o.hol||{})if(/^\d{4}$/.test(y)&&Array.isArray(o.hol[y]))hol[y]=o.hol[y].filter(h=>D8.test(h?.d)).slice(0,60).map(h=>({d:h.d,n:String(h.n||'Day off').slice(0,60)}));
+  for(const k in o.locks||{})if(D8.test(k)&&[1,-1,2].includes(o.locks[k]))locks[k]=o.locks[k];
+  const days7=a=>a.filter(x=>Number.isInteger(x)&&x>=0&&x<12);
+  S={year:Math.min(2100,Math.max(2000,o.year)),days:o.days==null||o.days===''?null:num(o.days),keep:num(o.keep),style:pick(o.style,['week','big','long'],'week'),bigm:Number.isInteger(o.bigm)&&o.bigm>=-1&&o.bigm<12?o.bigm:7,gap:pick(o.gap,[1,7,14,21,28],14),wd:days7(o.wd).filter(x=>x<7),fav:days7(o.fav),hol,locks,auto:!!o.auto,v:2};
+  // before v2, a tap to unbook was stored as a blocked day (-1); 2 means simply unbooked
+  if(!o.v)for(const k in S.locks)if(S.locks[k]===-1)S.locks[k]=2}
+
+function name(b,H){
+  const h=H.filter(h=>{const d=parse(h.d);return d>=b.s&&d<=b.e});
+  if(h.length)return (h.find(x=>x.n==='Christmas Day')?'Christmas':h[0].n);
+  const m=b.s+(b.len>>1),d=dom(m);return(d<11?'Early ':d<21?'Mid-':'Late ')+MN[mon(m)];
+}
+function draw(){
+  document.body.classList.toggle('new',S.days==null);$('exbar').hidden=!mine;$('exbar').style.display=mine?'':'none';solo();
+  const H=hols(),Y=utc(S.year,0,1),end=utc(S.year+1,0,1),P=plan=solve(S,H,today),mark={};
+  P.out.forEach(b=>{for(let d=b.s;d<=b.e;d++)mark[d]='w'+' b'+(d===b.s?' a':'')+(d===b.e?' z':'');b.p.forEach(d=>mark[d]=mark[d].replace('w','p'))});
+  const hn={};H.forEach(h=>{const d=parse(h.d);hn[d]=h.n;mark[d]=(mark[d]||'').replace(/^[wp]/,'')+' h'});
+  const act=document.activeElement;
+  if(act!==$('days'))$('days').value=S.days;if(act!==$('keep'))$('keep').value=S.keep;
+  $('yr').value=S.year;$('bigm').value=S.bigm;$('gap').value=S.gap;$('bigrow').hidden=S.style!=='big';
+  document.querySelectorAll('#style button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.style));
+  document.querySelectorAll('#wd button').forEach(b=>b.setAttribute('aria-pressed',S.wd.includes(+b.dataset.i)));
+  document.querySelectorAll('#fav button').forEach(b=>b.setAttribute('aria-pressed',S.fav.includes(+b.dataset.i)));
+  const tot=P.out.reduce((a,b)=>a+b.len,0),mx=Math.max(0,...P.out.map(b=>b.len));
+  let yr=0,wkd=0,hd=0;for(let d=Y;d<end;d++){if(!S.wd.includes(dow(d))){yr++;wkd++}else if(d in hn){yr++;hd++}}
+  yr+=P.over?P.need:P.used;
+  $('sum').textContent=P.over?`${P.over} ${P.over===1?'day':'days'} too many`:S.auto?`${yr} days off this year`:P.need?'Just the days you need so far':'Nothing booked yet';
+  const bk=P.over?P.need:P.used,rem=P.B0-bk;$('c3').textContent=yr;$('cb').textContent=tot?`${tot} of them in ${P.out.length} ${P.out.length===1?'break':'breaks'}, longest ${mx} in a row`:'Weekends and holidays, before you book anything';$('c0').textContent=P.B0;$('c0l').textContent=S.keep?`to use, ${S.keep} held`:'to use';$('c1').textContent=bk;$('c2').textContent=Math.abs(rem);$('c2l').textContent=rem<0?'over':'remaining';$('cnt').className=rem<0?'over':'';$('bar').firstChild.style.width=(P.B0?Math.min(100,bk/P.B0*100):bk?100:0)+'%';
+  $('left').textContent=P.over?`You've picked ${P.need} days but have ${P.B0}. Remove ${P.over} to max out the rest.`:'';$('max').disabled=!!P.over||!!P.fail||!P.B0;$('max').textContent=S.auto?'See my days off':'Get me the most days off';
+  $('sub').textContent=P.out.length?`${wkd} weekend days + ${hd} weekday holidays + ${P.over?P.need:P.used} vacation days. ${tot} of those days fall in your ${P.out.length===1?'break':'breaks'}.`:'Add any days you need, then tap the button to fill in the rest.';
+  $('warn').textContent=P.over?`You've picked ${P.need} days but have ${P.B0}. They're all shown below so you can choose which to drop.`:P.fail?`Those days don't fit together. Try removing one.`:P.bigMissed?`No 16-day trip fits there with these days and rules. Try another month.`:P.used<P.B?`${P.B-P.used} days couldn't be placed under these rules.`:'';
+  const lead=m=>dow(utc(S.year,m,1)),cnt=m=>utc(S.year,m+1,1)-utc(S.year,m,1);
+  $('year').innerHTML=MN.map((M,m)=>`<button data-m="${m}" aria-label="Go to ${M}">${M.slice(0,3)}<div class="mini">${'<i class="x"></i>'.repeat(lead(m))}${Array.from({length:cnt(m)},(_,i)=>`<i class="${mark[utc(S.year,m,i+1)]||''}"></i>`).join('')}</div></button>`).join('');
+  const key=S.year+'';
+  if(cal!==key){cal=key;$('months').innerHTML=MN.map((M,m)=>`<div class="m"><h3>${M} ${S.year}</h3><div class="g">${WD.map((w,i)=>`<span${i===0?'':''}>${w}</span>`).join('')}${Array.from({length:cnt(m)},(_,i)=>`<button data-d="${utc(S.year,m,i+1)}"${i?'':` style="grid-column:${lead(m)+1}"`}>${i+1}</button>`).join('')}</div></div>`).join('')}
+  document.querySelectorAll('#months button').forEach(b=>{const d=+b.dataset.d,l=S.locks[iso(d)],o=!S.wd.includes(dow(d))||d in hn;b.className=(mark[d]||'')+(o&&!mark[d]?' o':'')+(!o&&l===1?' lock':'')+(!o&&l===-1?' no':'');b.disabled=o;b.setAttribute('aria-label',`${WD[dow(d)]} ${sh(d)}, ${hn[d]||(/\bp\b/.test(mark[d])?'booked off':/\bw\b/.test(mark[d])?'day off in a break':o?'normal day off':'work day')}${!o&&l===1?', locked':!o&&l===-1?', not available':''}`)});
+  const one=b=>b.p.length===1&&S.locks[iso(b.p[0])]===1,gr={};P.out.forEach(b=>{if(one(b))(gr[dow(b.p[0])]??=[]).push(b)});
+  const groups=Object.entries(gr).filter(([,a])=>a.length>2),inG=new Set(groups.flatMap(([,a])=>a));
+  $('list').innerHTML=(groups.map(([w,a])=>`<li><div class="n">${a.length}<small>${WD[w]}s off</small></div><div><h3>${DN[w]}s off</h3><p>${sh(a[0].p[0])} to ${sh(a[a.length-1].p[0])}, on their own</p><p><strong>Book ${a.length}:</strong> ${a.map(b=>sh(b.p[0])).join(', ')}</p><div class="row"><button data-g="${w}">Remove these</button></div></div></li>`).join('')+P.out.map((b,i)=>{if(inG.has(b))return'';const r=[];b.p.forEach(d=>{const q=r[r.length-1];q&&q[1]===d-1?q[1]=d:r.push([d,d])});const kept=b.p.every(d=>S.locks[iso(d)]===1);
+    return`<li><div class="n">${b.len}<small>days off</small></div><div><h3>${esc(name(b,H))}</h3><p>${range(b.s,b.e)}</p><p>${b.p.length?`<strong>Book ${b.p.length}:</strong> ${r.map(q=>range(...q)).join(', ')}`:'Free. No vacation days needed.'}</p><div class="row"${b.p.length&&S.auto&&!P.over?'':' hidden'}><button data-k="${i}" aria-pressed="${kept}">${kept?'Kept':'Keep'}</button><button data-x="${i}">Swap it</button></div>${!b.p.length||S.auto&&!P.over?'':`<div class="row"><button data-r="${i}">Remove</button></div>`}</div></li>`}).join(''))||'<li style="display:block">Your breaks will show up here.</li>';
+  $('hols').innerHTML=[...H].sort((a,b)=>a.d<b.d?-1:1).map(h=>{const d=parse(h.d);return`<li><span><strong>${WD[dow(d)]} ${sh(d)}</strong> ${esc(h.n)}</span><button data-h="${esc(h.d)}" aria-label="Remove ${esc(h.n)}">Remove</button></li>`}).join('');
+  const cg=[],wk={};let q=null;for(let d=Y;d<end;d++){if(!S.wd.includes(dow(d))||d in hn)continue;const v=S.locks[iso(d)];if(!v||v===2){q=null;continue}if(q&&q.v===v){q.b=d;q.l.push(d)}else cg.push(q={v,a:d,b:d,l:[d]})}
+  cg.forEach(c=>{if(c.v===1&&c.l.length===1)(wk[dow(c.a)]??=[]).push(c)});
+  const rows=[];for(const w in wk)if(wk[w].length>2){const a=wk[w];a.forEach(c=>c.x=1);rows.push({v:1,t:`Every ${DN[w]}, ${sh(a[0].a)} to ${sh(a[a.length-1].a)}`,l:a.map(c=>c.a)})}
+  cg.forEach(c=>{if(!c.x)rows.push({v:c.v,t:range(c.a,c.b),l:c.l})});
+  const li=o=>`<li><strong>${o.t}</strong><button data-l="${o.l.join()}" aria-label="Remove ${o.t}">Remove</button></li>`;
+  $('need').innerHTML=rows.filter(o=>o.v===1).map(li).join('');$('blk').innerHTML=rows.filter(o=>o.v!==1).map(li).join('');
+  for(const i of['ba','bb','ca','cb']){$(i).min=S.year+'-01-01';$(i).max=S.year+'-12-31'}
+  $('hd').min=S.year+'-01-01';$('hd').max=S.year+'-12-31';$('undo').disabled=!hist.length;$('clear').disabled=!Object.keys(S.locks).length&&!S.auto;
+}
+const say=t=>{$('msg').textContent=t};
+$('yr').innerHTML=Array.from({length:6},(_,i)=>Math.min(2026,now.getFullYear())+i).map(y=>`<option>${y}</option>`).join('');$('gy').innerHTML=$('yr').innerHTML;$('gy').value=S.year;
+$('bigm').innerHTML='<option value="-1">Any month</option>'+MN.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+$('wd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button data-i="${i}">${WD[i]}</button>`).join('');
+$('fav').innerHTML=MN.map((m,i)=>`<button data-i="${i}">${m.slice(0,3)}</button>`).join('');
+$('less').onclick=()=>edit(()=>S.days=num(S.days-1));$('more').onclick=()=>edit(()=>S.days=num(S.days+1));
+$('days').onchange=e=>{edit(()=>S.days=num(e.target.value));e.target.value=S.days};$('keep').onchange=e=>{edit(()=>S.keep=num(e.target.value));e.target.value=S.keep};
+$('yr').onchange=e=>edit(()=>S.year=+e.target.value);$('bigm').onchange=e=>edit(()=>S.bigm=+e.target.value);$('gap').onchange=e=>edit(()=>S.gap=+e.target.value);
+$('style').onclick=e=>{const b=e.target.closest('button');if(b)edit(()=>S.style=b.dataset.s)};
+for(const k of['wd','fav'])$(k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;edit(()=>S[k]=S[k].includes(i)?S[k].filter(x=>x!==i):[...S[k],i])};
+$('months').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,k=iso(d);edit(()=>{if(plan.out.some(o=>o.p.includes(d))){if(S.auto){plan.out.forEach(o=>o.p.forEach(x=>S.locks[iso(x)]=1));S.auto=false}S.locks[k]=2}else if(S.locks[k]===-1)delete S.locks[k];else S.locks[k]=1})};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){const o=plan.out[b.dataset.r];edit(()=>o.p.forEach(d=>delete S.locks[iso(d)]));say('Removed.');return}if(b.dataset.g){const a=plan.out.filter(o=>o.p.length===1&&S.locks[iso(o.p[0])]===1&&dow(o.p[0])===+b.dataset.g);edit(()=>a.forEach(o=>delete S.locks[iso(o.p[0])]));return}const k=b.dataset.k,o=plan.out[k??b.dataset.x],un=b.getAttribute('aria-pressed')==='true';edit(()=>o.p.forEach(d=>{if(un)delete S.locks[iso(d)];else S.locks[iso(d)]=k!=null?1:2}));say(k!=null?(un?'No longer kept.':'Kept. It stays put when the plan changes.'):'Swapped. Those days moved to the next best spot.')};
+$('hols').onclick=e=>{const b=e.target.closest('button');if(b)edit(()=>S.hol[S.year]=hols().filter(h=>h.d!==b.dataset.h))};
+$('add').onsubmit=e=>{e.preventDefault();const d=$('hd').value;if(!d)return;edit(()=>S.hol[S.year]=[...hols().filter(h=>h.d!==d),{d,n:$('hn').value.trim()||'Day off'}]);e.target.reset()};
+$('rd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${DN[i]}</option>`).join('');for(const[i,v]of[['ra',5],['rb',8]]){$(i).innerHTML=MN.map((m,k)=>`<option value="${k}">${m}</option>`).join('');$(i).value=v}
+const reps=()=>{const w=+$('rd').value,a=+$('ra').value,b=+$('rb').value,L=[];for(let d=utc(S.year,a,1);d<utc(S.year,b+1,1);d++)if(dow(d)===w)L.push(d);return L};
+const tell=t=>{$('cmsg').textContent=t};
+const setMode=m=>{document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));$('rep').hidden=m!==0;$('block').hidden=m===0;$('cmsg').textContent=''};
+const show=()=>$('res').scrollIntoView({behavior:'smooth'});
+$('max').onclick=()=>{if(!S.auto)edit(()=>S.auto=true);show()};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(+b.dataset.m)};setMode(1);
+$('rep').onsubmit=e=>{e.preventDefault();const L=reps(),H=new Set(hols().map(h=>h.d)),D1=DN[+$('rd').value]+'s';
+  if(!L.length){$('cmsg').textContent='Pick an end month that comes after the start month.';return}
+  if(!S.wd.includes(+$('rd').value)){$('cmsg').textContent=`You already have ${D1} off.`;return}
+  const free=L.filter(d=>H.has(iso(d))).length,no=L.filter(d=>S.locks[iso(d)]===-1).length,go=L.filter(d=>!H.has(iso(d))&&S.locks[iso(d)]!==-1&&d>=today);
+  edit(()=>{go.forEach(d=>S.locks[iso(d)]=1);S.auto=false});tell(`${go.length} ${D1} booked${free?`, plus ${free} already a holiday`:''}${no?`. ${no} skipped because you can't get them`:''}.`)};
+const dates=(x,y,m)=>{const a=$(x).value,b=$(y).value||a;if(!a)return;if(b<a){$(m).textContent='The last day is before the first day.';return}
+  const H=new Set(hols().map(h=>h.d)),L=[];for(let d=parse(a);d<=parse(b);d++)if(S.wd.includes(dow(d))&&!H.has(iso(d)))L.push(iso(d));
+  if(!L.length)$(m).textContent='Those are already normal days off.';return L.length?L:null};
+$('block').onsubmit=e=>{e.preventDefault();const L=dates('ba','bb','cmsg');if(!L)return;edit(()=>{L.forEach(k=>S.locks[k]=1);S.auto=false});e.target.reset();tell(`Added. That uses ${L.length} vacation ${L.length===1?'day':'days'}.`)};
+$('cant').onsubmit=e=>{e.preventDefault();const L=dates('ca','cb','nmsg');if(!L)return;edit(()=>L.forEach(k=>S.locks[k]=-1));e.target.reset();$('nmsg').textContent='Blocked.'+(S.auto?` Your breaks now cover ${plan.out.reduce((a,o)=>a+o.len,0)} days.`:'')};
+$('need').onclick=e=>{const b=e.target.closest('button');if(b){edit(()=>{b.dataset.l.split(',').forEach(d=>delete S.locks[iso(+d)]);S.auto=false});tell('Removed.')}};
+$('blk').onclick=e=>{const b=e.target.closest('button');if(b){edit(()=>b.dataset.l.split(',').forEach(d=>delete S.locks[iso(+d)]));$('nmsg').textContent='Freed up.'}};
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();draw();tell('');say('Undone.')};
+$('clear').onclick=()=>{edit(()=>{S.locks={};S.auto=false});say('Cleared.');$('cmsg').textContent=$('nmsg').textContent=''};
+const go=m=>{const w=$('months');w.scrollTo({left:w.children[m].offsetLeft-w.offsetLeft,behavior:'smooth'})},nudge=k=>$('months').scrollBy({left:k*356,behavior:'smooth'});
+$('prev').onclick=()=>nudge(-1);$('next').onclick=()=>nudge(1);$('months').onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();nudge(k)}};
+$('year').onclick=e=>{const b=e.target.closest('button');if(b){$('cald').open=true;$('cald').scrollIntoView({behavior:'smooth'});go(+b.dataset.m)}};
+const text=()=>`${S.year} vacation plan\n`+plan.out.map(b=>`${name(b,hols())}: off ${range(b.s,b.e)} (${b.len} days). ${b.p.length?'Book '+b.p.map(sh).join(', '):'No vacation days needed'}`).join('\n');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());say('Copied.')}catch{say("Couldn't copy here. Press and hold the list to select it.")}};
+const ics=()=>{const z=n=>iso(n).replace(/-/g,''),t=new Date().toISOString().replace(/[-:]|\.\d+/g,''),q=s=>s.replace(/[\\,;]/g,c=>'\\'+c);return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vacation maximizer//EN',...plan.out.flatMap(b=>['BEGIN:VEVENT',`UID:pto-${z(b.s)}-${z(b.e)}@ptomaxer`,`DTSTAMP:${t}`,`DTSTART;VALUE=DATE:${z(b.s)}`,`DTEND;VALUE=DATE:${z(b.e+1)}`,`SUMMARY:${q('Vacation: '+name(b,hols()))}`,`DESCRIPTION:${b.p.length} vacation days`,'TRANSP:TRANSPARENT','END:VEVENT']),'END:VCALENDAR',''].join('\r\n')};
+$('ics').hidden=false;$('ics').onclick=async()=>{if(await give(`vacation-${S.year}.ics`,ics(),'text/calendar'))say('Open the file to add the breaks to your calendar.')};
+const EX=()=>({...base(),days:15,locks:Object.fromEntries([12,13,14,15,16,17,18].map(n=>iso(utc(base().year,6,n))).map(k=>[k,1])),auto:true});
+$('go').onsubmit=e=>{e.preventDefault();const n=num($('gd').value);if(!n)return;S={...base(),days:n,year:+$('gy').value};hist=[];touched=true;save();draw();scrollTo(0,0)};
+$('exon').onclick=()=>{mine=S;S=EX();hist=[];stat('');draw();scrollTo(0,0)};
+$('exoff').onclick=()=>{S=mine||base();mine=null;hist=[];draw();stat(S.days==null?'':ok?'Saved':'');scrollTo(0,0)};
+const day0=()=>iso(today),getBK=()=>{try{return localStorage.getItem(BK)||''}catch{return''}},setBK=t=>{try{t?localStorage.setItem(BK,t):localStorage.removeItem(BK)}catch{}};
+const homeApp=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,droid=/Android/.test(navigator.userAgent);
+function solo(){const has=(mine||S).days!=null;$('inst').hidden=homeApp||!!mine||!apple&&!(droid&&!has);
+  if(droid)$('inst-l').innerHTML="<li>Tap the menu in your browser. In Chrome it's the three dots at the top.</li><li>Tap Add to Home screen or Install app.</li><li>Open Vacation from your home screen.</li>";
+  $('inst-h').textContent=has&&apple?"You're in Safari. The app on your home screen keeps its own plan, so use that one.":'Do this first, before you type anything:';
+  let d=getBK();if(has&&!d&&!mine){d='start:'+day0();setBK(d)}const never=!d||d.startsWith('start:'),ago=d?today-parse(d.replace('start:','')):0;
+  $('noacc').hidden=!has||!!mine||!(ago>=14);$('noacc').style.display=$('noacc').hidden?'none':'';
+  $('bkn').textContent=never?"You haven't saved a backup yet. If something happens to this device, a backup gets your plan back.":`Your last backup was ${ago} days ago. Time to save a new one.`;
+  $('bkwhen').textContent=never?'No backup saved yet.':`Last backup: ${ago<=0?'today':ago===1?'yesterday':ago+' days ago'}.`}
+async function give(name,text,type){const f=new File([text],name,{type});
+  if(apple&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e?.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}
+const backFile=async()=>{if(await give(`vacation-backup-${day0()}.txt`,JSON.stringify(mine||S),'text/plain')){setBK(day0());solo();$('bkm').textContent='Backup saved.'}};
+$('bkf').onclick=$('nab').onclick=backFile;
+$('bkc').onclick=async()=>{const t=JSON.stringify(mine||S);$('bk').value=t;try{await navigator.clipboard.writeText(t);setBK(day0());solo();$('bkm').textContent='Copied. Paste it somewhere safe.'}catch{$('bkm').textContent="Couldn't copy here. Press and hold the backup text to copy it."}};
+$('bki').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1e6){$('bkm').textContent='That file is too big to be a backup from this app.';return}$('bk').value=await f.text();e.target.value='';$('bkl').click();$('bk').value=''};
+const first=t=>{$('bk').value=t;$('bkl').click();$('bk').value='';$('bkm2').textContent=S.days==null?$('bkm').textContent:'';if(S.days!=null)$('bk2').value=''};
+$('bkl2').onclick=()=>first($('bk2').value);$('bki2').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<1e6)first(await f.text());e.target.value=''};
+$('bkl').onclick=()=>{let o;try{o=JSON.parse($('bk').value)}catch{}if(!good(o)){$('bkm').textContent="That doesn't look like a backup. Paste the whole thing and try again.";return}mine=null;edit(()=>load(o));$('bkm').textContent='Loaded. Tap Undo last if you want your old plan back.'};
+$('wipe').onclick=()=>{mine=null;setBK('');edit(()=>S=base());scrollTo(0,0)};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+draw();if(S.days!=null)local();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
